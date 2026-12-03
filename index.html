@@ -84,4 +84,459 @@
             type="text"
             maxlength="6"
             placeholder="EX: A7K9M2"
-            class="flex-1 uppercase tracking-widest font-
+            class="flex-1 uppercase tracking-widest font-mono rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          />
+          <button
+            id="btn-join-room"
+            type="button"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition"
+          >
+            Rejoindre
+          </button>
+        </div>
+      </div>
+
+      <p id="auth-error" class="text-xs text-red-600 font-medium hidden"></p>
+    </section>
+
+    <!-- Écran 2 : Tableau de bord Budget & Dépenses -->
+    <section id="dashboard-section" class="hidden space-y-5">
+
+      <!-- Carte Code Partagé & Budget Mensuel -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-slate-500 block">Code de partage</span>
+            <span id="display-room-code" class="font-mono text-lg font-bold tracking-widest text-slate-900">------</span>
+          </div>
+          <button
+            id="btn-copy-code"
+            type="button"
+            class="text-xs font-semibold bg-white hover:bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg"
+          >
+            Copier le code
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-baseline justify-between mb-1.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Budget mensuel</span>
+            <span id="budget-remaining-label" class="text-xs font-semibold text-slate-700"></span>
+          </div>
+          <div class="flex gap-2">
+            <input
+              id="monthly-budget-input"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Ex. 2000"
+              class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
+            <button
+              id="btn-save-budget"
+              type="button"
+              class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-xl"
+            >
+              Enregistrer
+            </button>
+          </div>
+        </div>
+
+        <!-- Jauge visuelle Vert / Orange / Rouge -->
+        <div class="space-y-1.5 pt-1">
+          <div class="flex justify-between text-sm">
+            <span class="text-slate-600">Dépensé : <strong id="total-spent" class="text-slate-900">0,00 €</strong></span>
+            <span id="progress-percent" class="font-bold text-emerald-600">0 %</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+            <div
+              id="progress-bar"
+              class="h-full bg-emerald-500 transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+          <p id="alert-message" class="text-xs text-slate-500"></p>
+        </div>
+      </div>
+
+      <!-- Formulaire d'ajout de dépense -->
+      <form id="expense-form" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Ajouter une dépense</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="expense-amount" class="block text-xs text-slate-600 mb-1">Montant (€)</label>
+            <input
+              id="expense-amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              required
+              placeholder="45.00"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
+          </div>
+          <div>
+            <label for="expense-payer" class="block text-xs text-slate-600 mb-1">Payé par</label>
+            <input
+              id="expense-payer"
+              type="text"
+              required
+              placeholder="Prénom"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            />
+          </div>
+        </div>
+        <div>
+          <label for="expense-title" class="block text-xs text-slate-600 mb-1">Description</label>
+          <input
+            id="expense-title"
+            type="text"
+            required
+            placeholder="Ex. Courses supermarché"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition"
+        >
+          Ajouter la dépense
+        </button>
+      </form>
+
+      <!-- Liste des dépenses en temps réel -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Dépenses récentes</h2>
+          <span id="expenses-count" class="text-xs text-slate-400">0</span>
+        </div>
+        <ul id="expenses-list" class="divide-y divide-slate-100 text-sm">
+          <li class="py-4 text-center text-slate-400 text-xs">Aucune dépense enregistrée pour le moment.</li>
+        </ul>
+      </div>
+
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      addDoc,
+      deleteDoc,
+      collection,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const GITHUB_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyASjQrkAGkdDJt0DKFQvQBwojaS3S8EGQc",
+      authDomain: "budget-duo-63638.firebaseapp.com",
+      projectId: "budget-duo-63638",
+      storageBucket: "budget-duo-63638.firebasestorage.app",
+      messagingSenderId: "276188981620",
+      appId: "1:276188981620:web:33c6d7a20415598b102421"
+    };
+    const APP_ID = "budget-duo-github";
+
+    const STORAGE_KEY_ROOM = "budget_duo_room_code";
+    const STORAGE_KEY_USER = "budget_duo_user_name";
+
+    const app = initializeApp(GITHUB_FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let currentRoomCode = localStorage.getItem(STORAGE_KEY_ROOM) || "";
+    let unsubBudget = null;
+    let unsubExpenses = null;
+    let monthlyBudget = 0;
+    let expensesData = [];
+
+    const onboardingSection = document.getElementById("onboarding-section");
+    const dashboardSection = document.getElementById("dashboard-section");
+    const roomStatus = document.getElementById("room-status");
+    const syncBadge = document.getElementById("sync-badge");
+    const btnResetRoom = document.getElementById("btn-reset-room");
+    const userNameInput = document.getElementById("user-name-input");
+    const joinCodeInput = document.getElementById("join-code-input");
+    const authError = document.getElementById("auth-error");
+    const displayRoomCode = document.getElementById("display-room-code");
+    const monthlyBudgetInput = document.getElementById("monthly-budget-input");
+    const totalSpentEl = document.getElementById("total-spent");
+    const progressPercentEl = document.getElementById("progress-percent");
+    const progressBarEl = document.getElementById("progress-bar");
+    const budgetRemainingLabel = document.getElementById("budget-remaining-label");
+    const alertMessageEl = document.getElementById("alert-message");
+    const expenseForm = document.getElementById("expense-form");
+    const expenseAmountInput = document.getElementById("expense-amount");
+    const expensePayerInput = document.getElementById("expense-payer");
+    const expenseTitleInput = document.getElementById("expense-title");
+    const expensesListEl = document.getElementById("expenses-list");
+    const expensesCountEl = document.getElementById("expenses-count");
+
+    const savedName = localStorage.getItem(STORAGE_KEY_USER);
+    if (savedName) {
+      userNameInput.value = savedName;
+      expensePayerInput.value = savedName;
+    }
+
+    function showError(msg) {
+      authError.textContent = msg;
+      authError.classList.remove("hidden");
+    }
+
+    function clearError() {
+      authError.textContent = "";
+      authError.classList.add("hidden");
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function formatEur(val) {
+      return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(Number(val) || 0);
+    }
+
+    function updateProgressUI() {
+      const spent = expensesData.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      totalSpentEl.textContent = formatEur(spent);
+
+      if (monthlyBudget > 0) {
+        const pct = Math.round((spent / monthlyBudget) * 100);
+        const clampedWidth = Math.min(100, Math.max(0, pct));
+        progressPercentEl.textContent = `${pct} %`;
+        progressBarEl.style.width = `${clampedWidth}%`;
+
+        const remaining = monthlyBudget - spent;
+        budgetRemainingLabel.textContent = remaining >= 0
+          ? `Reste : ${formatEur(remaining)}`
+          : `Dépassement : ${formatEur(Math.abs(remaining))}`;
+
+        progressBarEl.classList.remove("bg-emerald-500", "bg-amber-500", "bg-red-600");
+        progressPercentEl.classList.remove("text-emerald-600", "text-amber-600", "text-red-600");
+
+        if (pct < 75) {
+          progressBarEl.classList.add("bg-emerald-500");
+          progressPercentEl.classList.add("text-emerald-600");
+          alertMessageEl.textContent = "Budget maîtrisé (zone verte).";
+          alertMessageEl.className = "text-xs text-emerald-700";
+        } else if (pct <= 100) {
+          progressBarEl.classList.add("bg-amber-500");
+          progressPercentEl.classList.add("text-amber-600");
+          alertMessageEl.textContent = "Attention, vous approchez de la limite mensuelle (zone orange).";
+          alertMessageEl.className = "text-xs text-amber-700 font-medium";
+        } else {
+          progressBarEl.classList.add("bg-red-600");
+          progressPercentEl.classList.add("text-red-600");
+          alertMessageEl.textContent = "Budget mensuel dépassé (zone rouge) !";
+          alertMessageEl.className = "text-xs text-red-700 font-semibold";
+        }
+      } else {
+        progressPercentEl.textContent = "—";
+        progressBarEl.style.width = "0%";
+        budgetRemainingLabel.textContent = "Définissez un budget mensuel";
+        alertMessageEl.textContent = "";
+      }
+    }
+
+    function renderExpensesUI() {
+      expensesCountEl.textContent = String(expensesData.length);
+      if (expensesData.length === 0) {
+        expensesListEl.innerHTML = `<li class="py-4 text-center text-slate-400 text-xs">Aucune dépense enregistrée pour le moment.</li>`;
+        return;
+      }
+
+      expensesListEl.innerHTML = expensesData.map((exp) => `
+        <li class="py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-medium text-slate-900 truncate">${escapeHtml(exp.title)}</p>
+            <p class="text-xs text-slate-500">Payé par ${escapeHtml(exp.payer || "Inconnu")}</p>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="font-semibold text-slate-900">${formatEur(exp.amount)}</span>
+            <button
+              type="button"
+              data-delete-id="${exp.id}"
+              aria-label="Supprimer"
+              class="text-xs text-slate-400 hover:text-red-600 px-1.5 py-1 rounded"
+            >
+              ✕
+            </button>
+          </div>
+        </li>
+      `).join("");
+
+      expensesListEl.querySelectorAll("[data-delete-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-delete-id");
+          if (!currentRoomCode || !id) return;
+          const ref = doc(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}`, id);
+          await deleteDoc(ref);
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function subscribeToRoom(code) {
+      if (unsubBudget) unsubBudget();
+      if (unsubExpenses) unsubExpenses();
+
+      currentRoomCode = code;
+      localStorage.setItem(STORAGE_KEY_ROOM, code);
+
+      onboardingSection.classList.add("hidden");
+      dashboardSection.classList.remove("hidden");
+      btnResetRoom.classList.remove("hidden");
+      displayRoomCode.textContent = code;
+      roomStatus.textContent = `Espace ${code}`;
+      syncBadge.textContent = "Temps réel actif";
+      syncBadge.className = "text-xs px-2 py-1 rounded-full bg-emerald-900/70 text-emerald-300";
+
+      const budgetDocRef = doc(db, "artifacts", APP_ID, "public", "data", `budgets_${code}`, "current");
+      unsubBudget = onSnapshot(budgetDocRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          monthlyBudget = Number(data.monthlyBudget) || 0;
+          if (document.activeElement !== monthlyBudgetInput) {
+            monthlyBudgetInput.value = monthlyBudget > 0 ? String(monthlyBudget) : "";
+          }
+        } else {
+          monthlyBudget = 0;
+        }
+        updateProgressUI();
+      });
+
+      const expensesColRef = collection(db, "artifacts", APP_ID, "public", "data", `expenses_${code}`);
+      const q = query(expensesColRef, orderBy("createdAt", "desc"));
+      unsubExpenses = onSnapshot(q, (snapshot) => {
+        expensesData = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderExpensesUI();
+        updateProgressUI();
+      });
+    }
+
+    document.getElementById("btn-create-room").addEventListener("click", async () => {
+      clearError();
+      const name = userNameInput.value.trim() || "Membre 1";
+      localStorage.setItem(STORAGE_KEY_USER, name);
+      expensePayerInput.value = name;
+
+      if (!currentUser) {
+        showError("Connexion en cours, réessayez dans 2 secondes.");
+        return;
+      }
+
+      const code = generateRoomCode();
+      await setDoc(doc(db, "artifacts", APP_ID, "public", "data", `budgets_${code}`, "current"), {
+        monthlyBudget: 0,
+        createdBy: currentUser.uid,
+        updatedAt: serverTimestamp()
+      });
+      subscribeToRoom(code);
+    });
+
+    document.getElementById("btn-join-room").addEventListener("click", () => {
+      clearError();
+      const name = userNameInput.value.trim();
+      const code = joinCodeInput.value.trim().toUpperCase();
+      if (name) {
+        localStorage.setItem(STORAGE_KEY_USER, name);
+        expensePayerInput.value = name;
+      }
+      if (!/^[A-Z0-9]{6}$/.test(code)) {
+        showError("Entrez un code valide à 6 lettres/chiffres.");
+        return;
+      }
+      subscribeToRoom(code);
+    });
+
+    document.getElementById("btn-copy-code").addEventListener("click", async () => {
+      if (!currentRoomCode) return;
+      try {
+        await navigator.clipboard.writeText(currentRoomCode);
+        document.getElementById("btn-copy-code").textContent = "Copié !";
+        setTimeout(() => {
+          document.getElementById("btn-copy-code").textContent = "Copier le code";
+        }, 1500);
+      } catch (_) {}
+    });
+
+    document.getElementById("btn-save-budget").addEventListener("click", async () => {
+      if (!currentRoomCode) return;
+      const val = parseFloat(monthlyBudgetInput.value);
+      if (isNaN(val) || val < 0) return;
+      await setDoc(
+        doc(db, "artifacts", APP_ID, "public", "data", `budgets_${currentRoomCode}`, "current"),
+        { monthlyBudget: val, updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+    });
+
+    expenseForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentRoomCode) return;
+
+      const amount = parseFloat(expenseAmountInput.value);
+      const payer = expensePayerInput.value.trim() || localStorage.getItem(STORAGE_KEY_USER) || "Membre";
+      const title = expenseTitleInput.value.trim();
+
+      if (isNaN(amount) || amount <= 0 || !title) return;
+
+      localStorage.setItem(STORAGE_KEY_USER, payer);
+
+      await addDoc(collection(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}`), {
+        amount,
+        payer,
+        title,
+        createdBy: currentUser ? currentUser.uid : null,
+        createdAt: serverTimestamp()
+      });
+
+      expenseAmountInput.value = "";
+      expenseTitleInput.value = "";
+      expenseAmountInput.focus();
+    });
+
+    btnResetRoom.addEventListener("click", () => {
+      if (unsubBudget) unsubBudget();
+      if (unsubExpenses) unsubExpenses();
+      currentRoomCode = "";
+      localStorage.removeItem(STORAGE_KEY_ROOM);
+      dashboardSection.classList.add("hidden");
+      onboardingSection.classList.remove("hidden");
+      btnResetRoom.classList.add("hidden");
+      roomStatus.textContent = "Non connecté";
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user && currentRoomCode) {
+        subscribeToRoom(currentRoomCode);
+      }
+    });
+
+    signInAnonymously(auth).catch((err) => {
+      showError(`Erreur d'authentification Firebase : ${err.message}`);
+    });
+  </script>
+</body>
+</html>
