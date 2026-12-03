@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Budget Duo — Suivi Partagé en Temps Réel</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Budget Duo" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-16">
+
+  <!-- En-tête -->
+  <header class="bg-slate-900 text-white sticky top-0 z-20 shadow">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">Budget Duo</h1>
+        <p id="room-status" class="text-xs text-slate-300">Non connecté</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="sync-badge" class="text-xs px-2 py-1 rounded-full bg-slate-800 text-slate-300">
+          Hors ligne
+        </span>
+        <button
+          id="btn-reset-room"
+          type="button"
+          class="hidden text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-700"
+        >
+          Changer
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Écran 1 : Connexion / Création d'espace partagé -->
+    <section id="onboarding-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Lier les deux smartphones</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Créez un espace partagé sur le premier téléphone, puis rejoignez-le sur le second avec le code à 6 caractères.
+        </p>
+      </div>
+
+      <div>
+        <label for="user-name-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+          Votre prénom
+        </label>
+        <input
+          id="user-name-input"
+          type="text"
+          maxlength="24"
+          placeholder="Ex. Alex"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+        />
+      </div>
+
+      <div class="pt-1 border-t border-slate-100">
+        <button
+          id="btn-create-room"
+          type="button"
+          class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl text-sm transition"
+        >
+          Créer un nouveau budget partagé
+        </button>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 space-y-2.5">
+        <label for="join-code-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Ou rejoindre un espace existant (code à 6 caractères)
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="join-code-input"
+            type="text"
+            maxlength="6"
+            placeholder="EX: A7K9M2"
+            class="flex-1 uppercase tracking-widest font-
