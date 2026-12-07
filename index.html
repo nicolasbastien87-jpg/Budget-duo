@@ -10,29 +10,42 @@
   <meta name="apple-mobile-web-app-title" content="Budget Duo" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body {
+    html, body {
+      height: 100dvh;
+      overflow-x: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen pb-16">
+<body class="bg-slate-100 text-slate-900 flex flex-col select-none">
 
-  <!-- En-tête -->
-  <header class="bg-slate-900 text-white sticky top-0 z-20 shadow">
-    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div>
-        <h1 class="text-lg font-bold tracking-tight">Budget Duo</h1>
-        <p id="room-status" class="text-xs text-slate-300">Non connecté</p>
+  <!-- En-tête compact -->
+  <header class="bg-slate-900 text-white shrink-0 z-20 shadow">
+    <div class="max-w-xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button
+          id="btn-open-menu"
+          type="button"
+          aria-label="Ouvrir le menu"
+          class="hidden w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base font-bold shrink-0"
+        >
+          ☰
+        </button>
+        <div class="min-w-0">
+          <h1 class="text-base font-bold tracking-tight leading-tight truncate">Budget Duo</h1>
+          <p id="room-status" class="text-[11px] text-slate-300 truncate">Non connecté</p>
+        </div>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="sync-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="sync-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
           Hors ligne
         </span>
         <button
           id="btn-reset-room"
           type="button"
-          class="hidden text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-700"
+          class="hidden text-[11px] bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded-lg border border-slate-700"
         >
           Changer
         </button>
@@ -40,19 +53,157 @@
     </div>
   </header>
 
-  <main class="max-w-xl mx-auto px-4 pt-5 space-y-5">
+  <!-- Voile + Menu latéral gauche -->
+  <div id="drawer-backdrop" class="fixed inset-0 bg-slate-950/50 z-40 hidden transition-opacity"></div>
+
+  <aside
+    id="side-drawer"
+    class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white z-50 shadow-2xl border-r border-slate-200 -translate-x-full transition-transform duration-200 flex flex-col"
+  >
+    <!-- En-tête du tiroir -->
+    <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between shrink-0">
+      <div>
+        <p class="text-sm font-bold">Menu Budget Duo</p>
+        <p id="drawer-month-subtitle" class="text-[11px] text-slate-300 capitalize">Décembre 2026</p>
+      </div>
+      <button
+        id="btn-close-menu"
+        type="button"
+        aria-label="Fermer le menu"
+        class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-sm font-bold"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Navigation des sous-menus -->
+    <div class="grid grid-cols-3 gap-1.5 p-2.5 bg-slate-50 border-b border-slate-200 shrink-0">
+      <button
+        id="nav-sub-budget"
+        type="button"
+        class="py-2 px-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white text-center leading-tight"
+      >
+        Budget mois
+      </button>
+      <button
+        id="nav-sub-code"
+        type="button"
+        class="py-2 px-1.5 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 text-center leading-tight"
+      >
+        Code accès
+      </button>
+      <button
+        id="nav-sub-history"
+        type="button"
+        class="py-2 px-1.5 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 text-center leading-tight"
+      >
+        Historique
+      </button>
+    </div>
+
+    <!-- Contenu des sous-menus -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+      <!-- Sous-menu 1 : Budget du mois -->
+      <div id="subpanel-budget" class="space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+            Budget du mois (<span id="budget-panel-month-label" class="capitalize">décembre 2026</span>)
+          </span>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Définissez ou modifiez le plafond mensuel pour le mois affiché.
+          </p>
+        </div>
+
+        <div class="flex gap-2">
+          <input
+            id="monthly-budget-input"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Ex. 1500"
+            class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900"
+          />
+          <button
+            id="btn-save-budget"
+            type="button"
+            class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shrink-0"
+          >
+            Enregistrer
+          </button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Dépensé</span>
+            <strong id="drawer-spent-value" class="text-slate-900">0,00 €</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Situation</span>
+            <strong id="drawer-remaining-value" class="text-slate-800">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sous-menu 2 : Code d'accès -->
+      <div id="subpanel-code" class="hidden space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+            Code d'accès partagé
+          </span>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Saisissez ce code sur le second téléphone pour synchroniser les dépenses.
+          </p>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <span id="display-room-code" class="font-mono text-xl font-bold tracking-widest text-slate-900">------</span>
+          <button
+            id="btn-copy-code"
+            type="button"
+            class="text-xs font-semibold bg-white hover:bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg shrink-0"
+          >
+            Copier le code
+          </button>
+        </div>
+      </div>
+
+      <!-- Sous-menu 3 : Historique mois par mois -->
+      <div id="subpanel-history" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+              Historique du mois
+            </span>
+            <p id="history-month-caption" class="text-xs text-slate-500 capitalize">Décembre 2026</p>
+          </div>
+          <span id="expenses-count" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+            0
+          </span>
+        </div>
+
+        <ul id="expenses-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl px-3 bg-white text-sm">
+          <li class="py-4 text-center text-slate-400 text-xs">Aucune dépense enregistrée pour ce mois.</li>
+        </ul>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Zone principale redimensionnée sans ascenseur latéral -->
+  <main class="flex-1 overflow-hidden max-w-xl w-full mx-auto px-3 py-2.5 flex flex-col justify-between gap-2.5">
 
     <!-- Écran 1 : Connexion / Création d'espace partagé -->
-    <section id="onboarding-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+    <section id="onboarding-section" class="my-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3.5">
       <div>
         <h2 class="text-base font-bold text-slate-900">Lier les deux smartphones</h2>
-        <p class="text-sm text-slate-600 mt-1">
+        <p class="text-xs text-slate-600 mt-0.5">
           Créez un espace partagé sur le premier téléphone, puis rejoignez-le sur le second avec le code à 6 caractères.
         </p>
       </div>
 
       <div>
-        <label for="user-name-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+        <label for="user-name-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
           Votre prénom
         </label>
         <input
@@ -60,22 +211,20 @@
           type="text"
           maxlength="24"
           placeholder="Ex. Nicolas"
-          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
         />
       </div>
 
-      <div class="pt-1 border-t border-slate-100">
-        <button
-          id="btn-create-room"
-          type="button"
-          class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl text-sm transition"
-        >
-          Créer un nouveau budget partagé
-        </button>
-      </div>
+      <button
+        id="btn-create-room"
+        type="button"
+        class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition"
+      >
+        Créer un nouveau budget partagé
+      </button>
 
-      <div class="pt-2 border-t border-slate-100 space-y-2.5">
-        <label for="join-code-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+      <div class="pt-2 border-t border-slate-100 space-y-2">
+        <label for="join-code-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           Ou rejoindre un espace existant (code à 6 caractères)
         </label>
         <div class="flex gap-2">
@@ -84,12 +233,12 @@
             type="text"
             maxlength="6"
             placeholder="EX: 6WA9MG"
-            class="flex-1 uppercase tracking-widest font-mono rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+            class="flex-1 min-w-0 uppercase tracking-widest font-mono rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
           />
           <button
             id="btn-join-room"
             type="button"
-            class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3.5 py-2 rounded-xl text-sm transition shrink-0"
           >
             Rejoindre
           </button>
@@ -99,95 +248,60 @@
       <p id="auth-error" class="text-xs text-red-600 font-medium hidden"></p>
     </section>
 
-    <!-- Écran 2 : Tableau de bord Budget & Dépenses -->
-    <section id="dashboard-section" class="hidden space-y-5">
+    <!-- Écran 2 : Vue principale épurée (sans ascenseur) -->
+    <section id="dashboard-section" class="hidden flex-1 flex flex-col justify-between gap-2.5 min-h-0">
 
       <!-- Sélecteur Mois et Année avec flèches -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3 py-2.5 flex items-center justify-between">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-2.5 py-2 flex items-center justify-between shrink-0">
         <button
           id="btn-prev-month"
           type="button"
           aria-label="Mois précédent"
-          class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-900 font-bold text-base active:scale-95 transition"
+          class="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-900 font-bold text-sm active:scale-95 transition shrink-0"
         >
           ◀
         </button>
-        <span id="current-month-label" class="text-base font-bold text-slate-900 capitalize">
+        <span id="current-month-label" class="text-sm font-bold text-slate-900 capitalize">
           Décembre 2026
         </span>
         <button
           id="btn-next-month"
           type="button"
           aria-label="Mois suivant"
-          class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-900 font-bold text-base active:scale-95 transition"
+          class="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-900 font-bold text-sm active:scale-95 transition shrink-0"
         >
           ▶
         </button>
       </div>
 
-      <!-- Carte Code Partagé & Budget Mensuel -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
-          <div>
-            <span class="text-[11px] uppercase tracking-wider text-slate-500 block">Code de partage</span>
-            <span id="display-room-code" class="font-mono text-lg font-bold tracking-widest text-slate-900">------</span>
-          </div>
-          <button
-            id="btn-copy-code"
-            type="button"
-            class="text-xs font-semibold bg-white hover:bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-lg"
-          >
-            Copier le code
-          </button>
+      <!-- Résumé compact Budget & Jauge -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-4 py-3 space-y-2 shrink-0">
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="text-xs text-slate-600">
+            Dépensé : <strong id="total-spent" class="text-slate-900">0,00 €</strong>
+          </span>
+          <span id="budget-remaining-label" class="text-xs font-semibold text-slate-700 truncate"></span>
+          <span id="progress-percent" class="text-xs font-bold text-emerald-600 shrink-0">0 %</span>
         </div>
 
-        <div>
-          <div class="flex items-baseline justify-between mb-1.5">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Budget mensuel</span>
-            <span id="budget-remaining-label" class="text-xs font-semibold text-slate-700"></span>
-          </div>
-          <div class="flex gap-2">
-            <input
-              id="monthly-budget-input"
-              type="number"
-              min="0"
-              step="0.01"
-              placeholder="Ex. 1500"
-              class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900"
-            />
-            <button
-              id="btn-save-budget"
-              type="button"
-              class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-xl"
-            >
-              Enregistrer
-            </button>
-          </div>
+        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+          <div
+            id="progress-bar"
+            class="h-full bg-emerald-500 transition-all duration-300"
+            style="width: 0%"
+          ></div>
         </div>
 
-        <!-- Jauge visuelle Vert / Orange / Rouge -->
-        <div class="space-y-1.5 pt-1">
-          <div class="flex justify-between text-sm">
-            <span class="text-slate-600">Dépensé : <strong id="total-spent" class="text-slate-900">0,00 €</strong></span>
-            <span id="progress-percent" class="font-bold text-emerald-600">0 %</span>
-          </div>
-          <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
-            <div
-              id="progress-bar"
-              class="h-full bg-emerald-500 transition-all duration-300"
-              style="width: 0%"
-            ></div>
-          </div>
-          <p id="alert-message" class="text-xs text-slate-500"></p>
-        </div>
+        <p id="alert-message" class="text-[11px] text-slate-500 truncate"></p>
       </div>
 
-      <!-- Formulaire d'ajout de dépense (2 choix : Courses / Autres) -->
-      <form id="expense-form" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3.5">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Ajouter une dépense</h2>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="expense-amount" class="block text-xs text-slate-600 mb-1">Montant (€)</label>
+      <!-- Formulaire principal d'ajout de dépense (Courses / Autres) -->
+      <form id="expense-form" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 space-y-3 shrink-0">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Ajouter une dépense</h2>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="min-w-0">
+            <label for="expense-amount" class="block text-[11px] text-slate-600 mb-1">Montant (€)</label>
             <input
               id="expense-amount"
               type="number"
@@ -195,29 +309,29 @@
               step="0.01"
               required
               placeholder="45.00"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              class="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
           </div>
-          <div>
-            <label for="expense-payer" class="block text-xs text-slate-600 mb-1">Payé par</label>
+          <div class="min-w-0">
+            <label for="expense-payer" class="block text-[11px] text-slate-600 mb-1">Payé par</label>
             <input
               id="expense-payer"
               type="text"
               required
               placeholder="Prénom"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              class="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
           </div>
         </div>
 
         <div>
-          <span class="block text-xs text-slate-600 mb-1.5">Catégorie</span>
-          <div class="grid grid-cols-2 gap-2.5">
+          <span class="block text-[11px] text-slate-600 mb-1">Catégorie</span>
+          <div class="grid grid-cols-2 gap-2">
             <button
               id="btn-cat-courses"
               type="button"
               data-category="Courses"
-              class="py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-900 bg-slate-900 text-white transition"
+              class="py-2 px-3 rounded-xl text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition"
             >
               Courses
             </button>
@@ -225,7 +339,7 @@
               id="btn-cat-autres"
               type="button"
               data-category="Autres"
-              class="py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
+              class="py-2 px-3 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
             >
               Autres
             </button>
@@ -239,17 +353,6 @@
           Ajouter la dépense
         </button>
       </form>
-
-      <!-- Liste des dépenses du mois sélectionné en temps réel -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Dépenses récentes</h2>
-          <span id="expenses-count" class="text-xs text-slate-400">0</span>
-        </div>
-        <ul id="expenses-list" class="divide-y divide-slate-100 text-sm">
-          <li class="py-4 text-center text-slate-400 text-xs">Aucune dépense enregistrée pour ce mois.</li>
-        </ul>
-      </div>
 
     </section>
   </main>
@@ -297,7 +400,19 @@
 
     const now = new Date();
     let selectedYear = now.getFullYear();
-    let selectedMonth = now.getMonth(); // 0 à 11
+    let selectedMonth = now.getMonth();
+
+    const btnOpenMenu = document.getElementById("btn-open-menu");
+    const btnCloseMenu = document.getElementById("btn-close-menu");
+    const drawerBackdrop = document.getElementById("drawer-backdrop");
+    const sideDrawer = document.getElementById("side-drawer");
+
+    const navSubBudget = document.getElementById("nav-sub-budget");
+    const navSubCode = document.getElementById("nav-sub-code");
+    const navSubHistory = document.getElementById("nav-sub-history");
+    const subpanelBudget = document.getElementById("subpanel-budget");
+    const subpanelCode = document.getElementById("subpanel-code");
+    const subpanelHistory = document.getElementById("subpanel-history");
 
     const onboardingSection = document.getElementById("onboarding-section");
     const dashboardSection = document.getElementById("dashboard-section");
@@ -307,14 +422,23 @@
     const userNameInput = document.getElementById("user-name-input");
     const joinCodeInput = document.getElementById("join-code-input");
     const authError = document.getElementById("auth-error");
+
     const currentMonthLabel = document.getElementById("current-month-label");
+    const drawerMonthSubtitle = document.getElementById("drawer-month-subtitle");
+    const budgetPanelMonthLabel = document.getElementById("budget-panel-month-label");
+    const historyMonthCaption = document.getElementById("history-month-caption");
+
     const displayRoomCode = document.getElementById("display-room-code");
     const monthlyBudgetInput = document.getElementById("monthly-budget-input");
+    const drawerSpentValue = document.getElementById("drawer-spent-value");
+    const drawerRemainingValue = document.getElementById("drawer-remaining-value");
+
     const totalSpentEl = document.getElementById("total-spent");
     const progressPercentEl = document.getElementById("progress-percent");
     const progressBarEl = document.getElementById("progress-bar");
     const budgetRemainingLabel = document.getElementById("budget-remaining-label");
     const alertMessageEl = document.getElementById("alert-message");
+
     const expenseForm = document.getElementById("expense-form");
     const expenseAmountInput = document.getElementById("expense-amount");
     const expensePayerInput = document.getElementById("expense-payer");
@@ -329,6 +453,38 @@
       expensePayerInput.value = savedName;
     }
 
+    function openDrawer(defaultTab = "budget") {
+      if (!currentRoomCode) return;
+      switchSubMenu(defaultTab);
+      drawerBackdrop.classList.remove("hidden");
+      sideDrawer.classList.remove("-translate-x-full");
+    }
+
+    function closeDrawer() {
+      sideDrawer.classList.add("-translate-x-full");
+      drawerBackdrop.classList.add("hidden");
+    }
+
+    function switchSubMenu(tab) {
+      const activeClass = "py-2 px-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white text-center leading-tight";
+      const inactiveClass = "py-2 px-1.5 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 text-center leading-tight";
+
+      navSubBudget.className = tab === "budget" ? activeClass : inactiveClass;
+      navSubCode.className = tab === "code" ? activeClass : inactiveClass;
+      navSubHistory.className = tab === "history" ? activeClass : inactiveClass;
+
+      subpanelBudget.classList.toggle("hidden", tab !== "budget");
+      subpanelCode.classList.toggle("hidden", tab !== "code");
+      subpanelHistory.classList.toggle("hidden", tab !== "history");
+    }
+
+    btnOpenMenu.addEventListener("click", () => openDrawer("budget"));
+    btnCloseMenu.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+    navSubBudget.addEventListener("click", () => switchSubMenu("budget"));
+    navSubCode.addEventListener("click", () => switchSubMenu("code"));
+    navSubHistory.addEventListener("click", () => switchSubMenu("history"));
+
     function getMonthKey() {
       const m = String(selectedMonth + 1).padStart(2, "0");
       return `${selectedYear}-${m}`;
@@ -340,17 +496,22 @@
         month: "long",
         year: "numeric"
       }).format(dateObj);
-      currentMonthLabel.textContent = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+      const capitalized = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+
+      currentMonthLabel.textContent = capitalized;
+      drawerMonthSubtitle.textContent = capitalized;
+      budgetPanelMonthLabel.textContent = formatted.toLowerCase();
+      historyMonthCaption.textContent = capitalized;
     }
 
     function setCategory(cat) {
       selectedCategory = cat;
       if (cat === "Courses") {
-        btnCatCourses.className = "py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-900 bg-slate-900 text-white transition";
-        btnCatAutres.className = "py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition";
+        btnCatCourses.className = "py-2 px-3 rounded-xl text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition";
+        btnCatAutres.className = "py-2 px-3 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition";
       } else {
-        btnCatAutres.className = "py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-900 bg-slate-900 text-white transition";
-        btnCatCourses.className = "py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition";
+        btnCatAutres.className = "py-2 px-3 rounded-xl text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition";
+        btnCatCourses.className = "py-2 px-3 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition";
       }
     }
 
@@ -383,6 +544,7 @@
     function updateProgressUI() {
       const spent = expensesData.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
       totalSpentEl.textContent = formatEur(spent);
+      drawerSpentValue.textContent = formatEur(spent);
 
       if (monthlyBudget > 0) {
         const pct = Math.round((spent / monthlyBudget) * 100);
@@ -391,9 +553,12 @@
         progressBarEl.style.width = `${clampedWidth}%`;
 
         const remaining = monthlyBudget - spent;
-        budgetRemainingLabel.textContent = remaining >= 0
+        const remText = remaining >= 0
           ? `Reste : ${formatEur(remaining)}`
           : `Dépassement : ${formatEur(Math.abs(remaining))}`;
+
+        budgetRemainingLabel.textContent = remText;
+        drawerRemainingValue.textContent = `${remText} / ${formatEur(monthlyBudget)}`;
 
         progressBarEl.classList.remove("bg-emerald-500", "bg-amber-500", "bg-red-600");
         progressPercentEl.classList.remove("text-emerald-600", "text-amber-600", "text-red-600");
@@ -402,23 +567,25 @@
           progressBarEl.classList.add("bg-emerald-500");
           progressPercentEl.classList.add("text-emerald-600");
           alertMessageEl.textContent = "Budget maîtrisé (zone verte).";
-          alertMessageEl.className = "text-xs text-emerald-700";
+          alertMessageEl.className = "text-[11px] text-emerald-700 truncate";
         } else if (pct <= 100) {
           progressBarEl.classList.add("bg-amber-500");
           progressPercentEl.classList.add("text-amber-600");
-          alertMessageEl.textContent = "Attention, vous approchez de la limite mensuelle (zone orange).";
-          alertMessageEl.className = "text-xs text-amber-700 font-medium";
+          alertMessageEl.textContent = "Attention, limite mensuelle proche (zone orange).";
+          alertMessageEl.className = "text-[11px] text-amber-700 font-medium truncate";
         } else {
           progressBarEl.classList.add("bg-red-600");
           progressPercentEl.classList.add("text-red-600");
           alertMessageEl.textContent = "Budget mensuel dépassé (zone rouge) !";
-          alertMessageEl.className = "text-xs text-red-700 font-semibold";
+          alertMessageEl.className = "text-[11px] text-red-700 font-semibold truncate";
         }
       } else {
         progressPercentEl.textContent = "—";
         progressBarEl.style.width = "0%";
-        budgetRemainingLabel.textContent = "Définissez un budget mensuel";
-        alertMessageEl.textContent = "";
+        budgetRemainingLabel.textContent = "Budget non défini";
+        drawerRemainingValue.textContent = "Non défini";
+        alertMessageEl.textContent = "Ouvrez le menu à gauche pour définir le budget du mois.";
+        alertMessageEl.className = "text-[11px] text-slate-500 truncate";
       }
     }
 
@@ -430,18 +597,18 @@
       }
 
       expensesListEl.innerHTML = expensesData.map((exp) => `
-        <li class="py-3 flex items-center justify-between gap-3">
+        <li class="py-2.5 flex items-center justify-between gap-2.5">
           <div class="min-w-0">
             <p class="font-medium text-slate-900 truncate">${escapeHtml(exp.title || "Courses")}</p>
-            <p class="text-xs text-slate-500">Payé par ${escapeHtml(exp.payer || "Inconnu")}</p>
+            <p class="text-[11px] text-slate-500">Payé par ${escapeHtml(exp.payer || "Inconnu")}</p>
           </div>
-          <div class="flex items-center gap-2.5 shrink-0">
-            <span class="font-semibold text-slate-900">${formatEur(exp.amount)}</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-semibold text-slate-900 text-xs">${formatEur(exp.amount)}</span>
             <button
               type="button"
               data-delete-id="${exp.id}"
               aria-label="Supprimer"
-              class="text-xs text-slate-400 hover:text-red-600 px-1.5 py-1 rounded"
+              class="text-xs text-slate-400 hover:text-red-600 px-1.5 py-0.5 rounded"
             >
               ✕
             </button>
@@ -479,11 +646,12 @@
       updateMonthHeaderUI();
       onboardingSection.classList.add("hidden");
       dashboardSection.classList.remove("hidden");
+      btnOpenMenu.classList.remove("hidden");
       btnResetRoom.classList.remove("hidden");
       displayRoomCode.textContent = code;
       roomStatus.textContent = `Espace ${code}`;
       syncBadge.textContent = "Temps réel actif";
-      syncBadge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-900/70 text-emerald-300";
+      syncBadge.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-300";
 
       const budgetDocRef = doc(db, "artifacts", APP_ID, "public", "data", `budgets_${code}`, monthKey);
       unsubBudget = onSnapshot(budgetDocRef, (snap) => {
@@ -614,12 +782,14 @@
     });
 
     btnResetRoom.addEventListener("click", () => {
+      closeDrawer();
       if (unsubBudget) unsubBudget();
       if (unsubExpenses) unsubExpenses();
       currentRoomCode = "";
       localStorage.removeItem(STORAGE_KEY_ROOM);
       dashboardSection.classList.add("hidden");
       onboardingSection.classList.remove("hidden");
+      btnOpenMenu.classList.add("hidden");
       btnResetRoom.classList.add("hidden");
       roomStatus.textContent = "Non connecté";
     });
