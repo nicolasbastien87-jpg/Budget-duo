@@ -541,6 +541,11 @@
       return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(Number(val) || 0);
     }
 
+    function refreshAllViews() {
+      renderExpensesUI();
+      updateProgressUI();
+    }
+
     function updateProgressUI() {
       const spent = expensesData.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
       totalSpentEl.textContent = formatEur(spent);
@@ -621,6 +626,8 @@
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-delete-id");
           if (!currentRoomCode || !id) return;
+          expensesData = expensesData.filter((item) => item.id !== id);
+          refreshAllViews();
           const ref = doc(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}_${monthKey}`, id);
           await deleteDoc(ref);
         });
@@ -674,8 +681,7 @@
       const q = query(expensesColRef, orderBy("createdAt", "desc"));
       unsubExpenses = onSnapshot(q, (snapshot) => {
         expensesData = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderExpensesUI();
-        updateProgressUI();
+        refreshAllViews();
       });
     }
 
@@ -748,6 +754,8 @@
       if (!currentRoomCode) return;
       const val = parseFloat(monthlyBudgetInput.value);
       if (isNaN(val) || val < 0) return;
+      monthlyBudget = val;
+      updateProgressUI();
       const monthKey = getMonthKey();
       await setDoc(
         doc(db, "artifacts", APP_ID, "public", "data", `budgets_${currentRoomCode}`, monthKey),
@@ -768,6 +776,22 @@
 
       localStorage.setItem(STORAGE_KEY_USER, payer);
       const monthKey = getMonthKey();
+      const tempId = `local-${Date.now()}`;
+
+      expensesData = [
+        {
+          id: tempId,
+          amount,
+          payer,
+          title,
+          createdBy: currentUser ? currentUser.uid : null
+        },
+        ...expensesData
+      ];
+      refreshAllViews();
+
+      expenseAmountInput.value = "";
+      expenseAmountInput.focus();
 
       await addDoc(collection(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}_${monthKey}`), {
         amount,
@@ -776,9 +800,6 @@
         createdBy: currentUser ? currentUser.uid : null,
         createdAt: serverTimestamp()
       });
-
-      expenseAmountInput.value = "";
-      expenseAmountInput.focus();
     });
 
     btnResetRoom.addEventListener("click", () => {
