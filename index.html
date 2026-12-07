@@ -190,8 +190,8 @@
     </div>
   </aside>
 
-  <!-- Zone principale redimensionnée sans ascenseur latéral -->
-  <main class="flex-1 overflow-hidden max-w-xl w-full mx-auto px-3 py-2.5 flex flex-col justify-between gap-2.5">
+  <!-- Zone principale homogénéisée et sans ascenseur latéral -->
+  <main class="flex-1 overflow-hidden max-w-xl w-full mx-auto px-3 py-2.5 flex flex-col">
 
     <!-- Écran 1 : Connexion / Création d'espace partagé -->
     <section id="onboarding-section" class="my-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3.5">
@@ -248,11 +248,11 @@
       <p id="auth-error" class="text-xs text-red-600 font-medium hidden"></p>
     </section>
 
-    <!-- Écran 2 : Vue principale épurée (sans ascenseur) -->
-    <section id="dashboard-section" class="hidden flex-1 flex flex-col justify-between gap-2.5 min-h-0">
+    <!-- Écran 2 : Vue principale équilibrée (sans ascenseur) -->
+    <section id="dashboard-section" class="hidden flex-1 flex flex-col gap-2.5 min-h-0">
 
       <!-- Sélecteur Mois et Année avec flèches -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-2.5 py-2 flex items-center justify-between shrink-0">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3 py-2 flex items-center justify-between shrink-0">
         <button
           id="btn-prev-month"
           type="button"
@@ -274,34 +274,48 @@
         </button>
       </div>
 
-      <!-- Résumé compact Budget & Jauge -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-4 py-3 space-y-2 shrink-0">
-        <div class="flex items-baseline justify-between gap-2">
-          <span class="text-xs text-slate-600">
-            Dépensé : <strong id="total-spent" class="text-slate-900">0,00 €</strong>
-          </span>
-          <span id="budget-remaining-label" class="text-xs font-semibold text-slate-700 truncate"></span>
-          <span id="progress-percent" class="text-xs font-bold text-emerald-600 shrink-0">0 %</span>
+      <!-- Bloc Synthèse Budget & Répartition (extensible pour remplir harmonieusement l'espace) -->
+      <div class="flex-1 min-h-0 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between gap-2.5">
+        <div class="space-y-2">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-xs text-slate-600">
+              Dépensé : <strong id="total-spent" class="text-slate-900 text-sm">0,00 €</strong>
+            </span>
+            <span id="budget-remaining-label" class="text-xs font-semibold text-slate-700 truncate"></span>
+            <span id="progress-percent" class="text-xs font-bold text-emerald-600 shrink-0">0 %</span>
+          </div>
+
+          <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+            <div
+              id="progress-bar"
+              class="h-full bg-emerald-500 transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+
+          <p id="alert-message" class="text-xs text-slate-500 truncate"></p>
         </div>
 
-        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
-          <div
-            id="progress-bar"
-            class="h-full bg-emerald-500 transition-all duration-300"
-            style="width: 0%"
-          ></div>
+        <!-- Répartition équilibrée Courses / Autres du mois -->
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Courses</span>
+            <strong id="sum-courses" class="text-sm font-bold text-slate-900">0,00 €</strong>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Autres</span>
+            <strong id="sum-autres" class="text-sm font-bold text-slate-900">0,00 €</strong>
+          </div>
         </div>
-
-        <p id="alert-message" class="text-[11px] text-slate-500 truncate"></p>
       </div>
 
       <!-- Formulaire principal d'ajout de dépense (Courses / Autres) -->
-      <form id="expense-form" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 space-y-3 shrink-0">
+      <form id="expense-form" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 shrink-0">
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Ajouter une dépense</h2>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2.5">
           <div class="min-w-0">
-            <label for="expense-amount" class="block text-[11px] text-slate-600 mb-1">Montant (€)</label>
+            <label for="expense-amount" class="block text-xs text-slate-600 mb-1">Montant (€)</label>
             <input
               id="expense-amount"
               type="number"
@@ -313,7 +327,7 @@
             />
           </div>
           <div class="min-w-0">
-            <label for="expense-payer" class="block text-[11px] text-slate-600 mb-1">Payé par</label>
+            <label for="expense-payer" class="block text-xs text-slate-600 mb-1">Payé par</label>
             <input
               id="expense-payer"
               type="text"
@@ -325,8 +339,8 @@
         </div>
 
         <div>
-          <span class="block text-[11px] text-slate-600 mb-1">Catégorie</span>
-          <div class="grid grid-cols-2 gap-2">
+          <span class="block text-xs text-slate-600 mb-1">Catégorie</span>
+          <div class="grid grid-cols-2 gap-2.5">
             <button
               id="btn-cat-courses"
               type="button"
@@ -438,6 +452,8 @@
     const progressBarEl = document.getElementById("progress-bar");
     const budgetRemainingLabel = document.getElementById("budget-remaining-label");
     const alertMessageEl = document.getElementById("alert-message");
+    const sumCoursesEl = document.getElementById("sum-courses");
+    const sumAutresEl = document.getElementById("sum-autres");
 
     const expenseForm = document.getElementById("expense-form");
     const expenseAmountInput = document.getElementById("expense-amount");
@@ -451,6 +467,42 @@
     if (savedName) {
       userNameInput.value = savedName;
       expensePayerInput.value = savedName;
+    }
+
+    function getBudgetStorageKey(code, monthKey) {
+      return `budget_duo_budget_${code}_${monthKey}`;
+    }
+
+    function getExpensesStorageKey(code, monthKey) {
+      return `budget_duo_expenses_${code}_${monthKey}`;
+    }
+
+    function persistLocalState(code, monthKey) {
+      try {
+        localStorage.setItem(getBudgetStorageKey(code, monthKey), String(monthlyBudget));
+        const cleanList = expensesData.map(({ id, amount, payer, title, clientTs }) => ({
+          id,
+          amount: Number(amount) || 0,
+          payer: payer || "Inconnu",
+          title: title || "Courses",
+          clientTs: clientTs || Date.now()
+        }));
+        localStorage.setItem(getExpensesStorageKey(code, monthKey), JSON.stringify(cleanList));
+      } catch (_) {}
+    }
+
+    function loadLocalState(code, monthKey) {
+      try {
+        const rawBudget = localStorage.getItem(getBudgetStorageKey(code, monthKey));
+        monthlyBudget = rawBudget !== null ? (Number(rawBudget) || 0) : 0;
+
+        const rawExp = localStorage.getItem(getExpensesStorageKey(code, monthKey));
+        const parsed = rawExp ? JSON.parse(rawExp) : [];
+        expensesData = Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        monthlyBudget = 0;
+        expensesData = [];
+      }
     }
 
     function openDrawer(defaultTab = "budget") {
@@ -548,8 +600,17 @@
 
     function updateProgressUI() {
       const spent = expensesData.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const coursesTotal = expensesData
+        .filter((item) => (item.title || "Courses") === "Courses")
+        .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const autresTotal = expensesData
+        .filter((item) => item.title === "Autres")
+        .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
       totalSpentEl.textContent = formatEur(spent);
       drawerSpentValue.textContent = formatEur(spent);
+      sumCoursesEl.textContent = formatEur(coursesTotal);
+      sumAutresEl.textContent = formatEur(autresTotal);
 
       if (monthlyBudget > 0) {
         const pct = Math.round((spent / monthlyBudget) * 100);
@@ -572,17 +633,17 @@
           progressBarEl.classList.add("bg-emerald-500");
           progressPercentEl.classList.add("text-emerald-600");
           alertMessageEl.textContent = "Budget maîtrisé (zone verte).";
-          alertMessageEl.className = "text-[11px] text-emerald-700 truncate";
+          alertMessageEl.className = "text-xs text-emerald-700 truncate";
         } else if (pct <= 100) {
           progressBarEl.classList.add("bg-amber-500");
           progressPercentEl.classList.add("text-amber-600");
           alertMessageEl.textContent = "Attention, limite mensuelle proche (zone orange).";
-          alertMessageEl.className = "text-[11px] text-amber-700 font-medium truncate";
+          alertMessageEl.className = "text-xs text-amber-700 font-medium truncate";
         } else {
           progressBarEl.classList.add("bg-red-600");
           progressPercentEl.classList.add("text-red-600");
           alertMessageEl.textContent = "Budget mensuel dépassé (zone rouge) !";
-          alertMessageEl.className = "text-[11px] text-red-700 font-semibold truncate";
+          alertMessageEl.className = "text-xs text-red-700 font-semibold truncate";
         }
       } else {
         progressPercentEl.textContent = "—";
@@ -590,7 +651,7 @@
         budgetRemainingLabel.textContent = "Budget non défini";
         drawerRemainingValue.textContent = "Non défini";
         alertMessageEl.textContent = "Ouvrez le menu à gauche pour définir le budget du mois.";
-        alertMessageEl.className = "text-[11px] text-slate-500 truncate";
+        alertMessageEl.className = "text-xs text-slate-500 truncate";
       }
     }
 
@@ -627,9 +688,12 @@
           const id = btn.getAttribute("data-delete-id");
           if (!currentRoomCode || !id) return;
           expensesData = expensesData.filter((item) => item.id !== id);
+          persistLocalState(currentRoomCode, monthKey);
           refreshAllViews();
-          const ref = doc(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}_${monthKey}`, id);
-          await deleteDoc(ref);
+          if (!String(id).startsWith("local-")) {
+            const ref = doc(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}_${monthKey}`, id);
+            await deleteDoc(ref).catch(() => {});
+          }
         });
       });
     }
@@ -650,6 +714,7 @@
       localStorage.setItem(STORAGE_KEY_ROOM, code);
       const monthKey = getMonthKey();
 
+      loadLocalState(code, monthKey);
       updateMonthHeaderUI();
       onboardingSection.classList.add("hidden");
       dashboardSection.classList.remove("hidden");
@@ -660,19 +725,22 @@
       syncBadge.textContent = "Temps réel actif";
       syncBadge.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-900/70 text-emerald-300";
 
+      if (document.activeElement !== monthlyBudgetInput) {
+        monthlyBudgetInput.value = monthlyBudget > 0 ? String(monthlyBudget) : "";
+      }
+      refreshAllViews();
+
       const budgetDocRef = doc(db, "artifacts", APP_ID, "public", "data", `budgets_${code}`, monthKey);
       unsubBudget = onSnapshot(budgetDocRef, (snap) => {
         if (snap.exists()) {
           const data = snap.data();
           monthlyBudget = Number(data.monthlyBudget) || 0;
+          persistLocalState(code, monthKey);
           if (document.activeElement !== monthlyBudgetInput) {
             monthlyBudgetInput.value = monthlyBudget > 0 ? String(monthlyBudget) : "";
           }
-        } else {
-          monthlyBudget = 0;
-          if (document.activeElement !== monthlyBudgetInput) {
-            monthlyBudgetInput.value = "";
-          }
+        } else if (monthlyBudget > 0) {
+          setDoc(budgetDocRef, { monthlyBudget, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
         }
         updateProgressUI();
       });
@@ -680,9 +748,27 @@
       const expensesColRef = collection(db, "artifacts", APP_ID, "public", "data", `expenses_${code}_${monthKey}`);
       const q = query(expensesColRef, orderBy("createdAt", "desc"));
       unsubExpenses = onSnapshot(q, (snapshot) => {
-        expensesData = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const remoteList = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (remoteList.length > 0 || expensesData.length === 0) {
+          expensesData = remoteList;
+          persistLocalState(code, monthKey);
+        } else {
+          expensesData.forEach((localItem) => {
+            addDoc(expensesColRef, {
+              amount: Number(localItem.amount) || 0,
+              payer: localItem.payer || "Membre",
+              title: localItem.title || "Courses",
+              createdBy: currentUser ? currentUser.uid : null,
+              createdAt: serverTimestamp()
+            }).catch(() => {});
+          });
+        }
         refreshAllViews();
       });
+    }
+
+    if (currentRoomCode) {
+      subscribeToRoom(currentRoomCode);
     }
 
     document.getElementById("btn-prev-month").addEventListener("click", () => {
@@ -709,19 +795,22 @@
       localStorage.setItem(STORAGE_KEY_USER, name);
       expensePayerInput.value = name;
 
-      if (!currentUser) {
-        showError("Connexion en cours, réessayez dans 2 secondes.");
-        return;
-      }
-
       const code = generateRoomCode();
       const monthKey = getMonthKey();
-      await setDoc(doc(db, "artifacts", APP_ID, "public", "data", `budgets_${code}`, monthKey), {
-        monthlyBudget: 0,
-        createdBy: currentUser.uid,
-        updatedAt: serverTimestamp()
-      });
+      currentRoomCode = code;
+      localStorage.setItem(STORAGE_KEY_ROOM, code);
+      monthlyBudget = 0;
+      expensesData = [];
+      persistLocalState(code, monthKey);
       subscribeToRoom(code);
+
+      if (currentUser) {
+        await setDoc(doc(db, "artifacts", APP_ID, "public", "data", `budgets_${code}`, monthKey), {
+          monthlyBudget: 0,
+          createdBy: currentUser.uid,
+          updatedAt: serverTimestamp()
+        }).catch(() => {});
+      }
     });
 
     document.getElementById("btn-join-room").addEventListener("click", () => {
@@ -755,13 +844,15 @@
       const val = parseFloat(monthlyBudgetInput.value);
       if (isNaN(val) || val < 0) return;
       monthlyBudget = val;
-      updateProgressUI();
       const monthKey = getMonthKey();
+      persistLocalState(currentRoomCode, monthKey);
+      updateProgressUI();
+
       await setDoc(
         doc(db, "artifacts", APP_ID, "public", "data", `budgets_${currentRoomCode}`, monthKey),
         { monthlyBudget: val, updatedAt: serverTimestamp() },
         { merge: true }
-      );
+      ).catch(() => {});
     });
 
     expenseForm.addEventListener("submit", async (e) => {
@@ -784,10 +875,11 @@
           amount,
           payer,
           title,
-          createdBy: currentUser ? currentUser.uid : null
+          clientTs: Date.now()
         },
         ...expensesData
       ];
+      persistLocalState(currentRoomCode, monthKey);
       refreshAllViews();
 
       expenseAmountInput.value = "";
@@ -799,7 +891,7 @@
         title,
         createdBy: currentUser ? currentUser.uid : null,
         createdAt: serverTimestamp()
-      });
+      }).catch(() => {});
     });
 
     btnResetRoom.addEventListener("click", () => {
