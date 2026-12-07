@@ -26,7 +26,7 @@
         <p id="room-status" class="text-xs text-slate-300">Non connecté</p>
       </div>
       <div class="flex items-center gap-2">
-        <span id="sync-badge" class="text-xs px-2 py-1 rounded-full bg-slate-800 text-slate-300">
+        <span id="sync-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">
           Hors ligne
         </span>
         <button
@@ -59,7 +59,7 @@
           id="user-name-input"
           type="text"
           maxlength="24"
-          placeholder="Ex. Alex"
+          placeholder="Ex. Nicolas"
           class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
         />
       </div>
@@ -83,7 +83,7 @@
             id="join-code-input"
             type="text"
             maxlength="6"
-            placeholder="EX: A7K9M2"
+            placeholder="EX: 6WA9MG"
             class="flex-1 uppercase tracking-widest font-mono rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
           />
           <button
@@ -101,6 +101,29 @@
 
     <!-- Écran 2 : Tableau de bord Budget & Dépenses -->
     <section id="dashboard-section" class="hidden space-y-5">
+
+      <!-- Sélecteur Mois et Année avec flèches -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3 py-2.5 flex items-center justify-between">
+        <button
+          id="btn-prev-month"
+          type="button"
+          aria-label="Mois précédent"
+          class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-900 font-bold text-base active:scale-95 transition"
+        >
+          ◀
+        </button>
+        <span id="current-month-label" class="text-base font-bold text-slate-900 capitalize">
+          Décembre 2026
+        </span>
+        <button
+          id="btn-next-month"
+          type="button"
+          aria-label="Mois suivant"
+          class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-900 font-bold text-base active:scale-95 transition"
+        >
+          ▶
+        </button>
+      </div>
 
       <!-- Carte Code Partagé & Budget Mensuel -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
@@ -129,7 +152,7 @@
               type="number"
               min="0"
               step="0.01"
-              placeholder="Ex. 2000"
+              placeholder="Ex. 1500"
               class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
             <button
@@ -159,8 +182,8 @@
         </div>
       </div>
 
-      <!-- Formulaire d'ajout de dépense -->
-      <form id="expense-form" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+      <!-- Formulaire d'ajout de dépense (2 choix : Courses / Autres) -->
+      <form id="expense-form" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3.5">
         <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Ajouter une dépense</h2>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -186,16 +209,29 @@
             />
           </div>
         </div>
+
         <div>
-          <label for="expense-title" class="block text-xs text-slate-600 mb-1">Description</label>
-          <input
-            id="expense-title"
-            type="text"
-            required
-            placeholder="Ex. Courses supermarché"
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-          />
+          <span class="block text-xs text-slate-600 mb-1.5">Catégorie</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              id="btn-cat-courses"
+              type="button"
+              data-category="Courses"
+              class="py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-900 bg-slate-900 text-white transition"
+            >
+              Courses
+            </button>
+            <button
+              id="btn-cat-autres"
+              type="button"
+              data-category="Autres"
+              class="py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
+            >
+              Autres
+            </button>
+          </div>
         </div>
+
         <button
           type="submit"
           class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition"
@@ -204,14 +240,14 @@
         </button>
       </form>
 
-      <!-- Liste des dépenses en temps réel -->
+      <!-- Liste des dépenses du mois sélectionné en temps réel -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Dépenses récentes</h2>
           <span id="expenses-count" class="text-xs text-slate-400">0</span>
         </div>
         <ul id="expenses-list" class="divide-y divide-slate-100 text-sm">
-          <li class="py-4 text-center text-slate-400 text-xs">Aucune dépense enregistrée pour le moment.</li>
+          <li class="py-4 text-center text-slate-400 text-xs">Aucune dépense enregistrée pour ce mois.</li>
         </ul>
       </div>
 
@@ -257,6 +293,11 @@
     let unsubExpenses = null;
     let monthlyBudget = 0;
     let expensesData = [];
+    let selectedCategory = "Courses";
+
+    const now = new Date();
+    let selectedYear = now.getFullYear();
+    let selectedMonth = now.getMonth(); // 0 à 11
 
     const onboardingSection = document.getElementById("onboarding-section");
     const dashboardSection = document.getElementById("dashboard-section");
@@ -266,6 +307,7 @@
     const userNameInput = document.getElementById("user-name-input");
     const joinCodeInput = document.getElementById("join-code-input");
     const authError = document.getElementById("auth-error");
+    const currentMonthLabel = document.getElementById("current-month-label");
     const displayRoomCode = document.getElementById("display-room-code");
     const monthlyBudgetInput = document.getElementById("monthly-budget-input");
     const totalSpentEl = document.getElementById("total-spent");
@@ -276,7 +318,8 @@
     const expenseForm = document.getElementById("expense-form");
     const expenseAmountInput = document.getElementById("expense-amount");
     const expensePayerInput = document.getElementById("expense-payer");
-    const expenseTitleInput = document.getElementById("expense-title");
+    const btnCatCourses = document.getElementById("btn-cat-courses");
+    const btnCatAutres = document.getElementById("btn-cat-autres");
     const expensesListEl = document.getElementById("expenses-list");
     const expensesCountEl = document.getElementById("expenses-count");
 
@@ -285,6 +328,34 @@
       userNameInput.value = savedName;
       expensePayerInput.value = savedName;
     }
+
+    function getMonthKey() {
+      const m = String(selectedMonth + 1).padStart(2, "0");
+      return `${selectedYear}-${m}`;
+    }
+
+    function updateMonthHeaderUI() {
+      const dateObj = new Date(selectedYear, selectedMonth, 1);
+      const formatted = new Intl.DateTimeFormat("fr-FR", {
+        month: "long",
+        year: "numeric"
+      }).format(dateObj);
+      currentMonthLabel.textContent = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+    }
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      if (cat === "Courses") {
+        btnCatCourses.className = "py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-900 bg-slate-900 text-white transition";
+        btnCatAutres.className = "py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition";
+      } else {
+        btnCatAutres.className = "py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-900 bg-slate-900 text-white transition";
+        btnCatCourses.className = "py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition";
+      }
+    }
+
+    btnCatCourses.addEventListener("click", () => setCategory("Courses"));
+    btnCatAutres.addEventListener("click", () => setCategory("Autres"));
 
     function showError(msg) {
       authError.textContent = msg;
@@ -354,14 +425,14 @@
     function renderExpensesUI() {
       expensesCountEl.textContent = String(expensesData.length);
       if (expensesData.length === 0) {
-        expensesListEl.innerHTML = `<li class="py-4 text-center text-slate-400 text-xs">Aucune dépense enregistrée pour le moment.</li>`;
+        expensesListEl.innerHTML = `<li class="py-4 text-center text-slate-400 text-xs">Aucune dépense enregistrée pour ce mois.</li>`;
         return;
       }
 
       expensesListEl.innerHTML = expensesData.map((exp) => `
         <li class="py-3 flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <p class="font-medium text-slate-900 truncate">${escapeHtml(exp.title)}</p>
+            <p class="font-medium text-slate-900 truncate">${escapeHtml(exp.title || "Courses")}</p>
             <p class="text-xs text-slate-500">Payé par ${escapeHtml(exp.payer || "Inconnu")}</p>
           </div>
           <div class="flex items-center gap-2.5 shrink-0">
@@ -378,11 +449,12 @@
         </li>
       `).join("");
 
+      const monthKey = getMonthKey();
       expensesListEl.querySelectorAll("[data-delete-id]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-delete-id");
           if (!currentRoomCode || !id) return;
-          const ref = doc(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}`, id);
+          const ref = doc(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}_${monthKey}`, id);
           await deleteDoc(ref);
         });
       });
@@ -402,16 +474,18 @@
 
       currentRoomCode = code;
       localStorage.setItem(STORAGE_KEY_ROOM, code);
+      const monthKey = getMonthKey();
 
+      updateMonthHeaderUI();
       onboardingSection.classList.add("hidden");
       dashboardSection.classList.remove("hidden");
       btnResetRoom.classList.remove("hidden");
       displayRoomCode.textContent = code;
       roomStatus.textContent = `Espace ${code}`;
       syncBadge.textContent = "Temps réel actif";
-      syncBadge.className = "text-xs px-2 py-1 rounded-full bg-emerald-900/70 text-emerald-300";
+      syncBadge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-900/70 text-emerald-300";
 
-      const budgetDocRef = doc(db, "artifacts", APP_ID, "public", "data", `budgets_${code}`, "current");
+      const budgetDocRef = doc(db, "artifacts", APP_ID, "public", "data", `budgets_${code}`, monthKey);
       unsubBudget = onSnapshot(budgetDocRef, (snap) => {
         if (snap.exists()) {
           const data = snap.data();
@@ -421,11 +495,14 @@
           }
         } else {
           monthlyBudget = 0;
+          if (document.activeElement !== monthlyBudgetInput) {
+            monthlyBudgetInput.value = "";
+          }
         }
         updateProgressUI();
       });
 
-      const expensesColRef = collection(db, "artifacts", APP_ID, "public", "data", `expenses_${code}`);
+      const expensesColRef = collection(db, "artifacts", APP_ID, "public", "data", `expenses_${code}_${monthKey}`);
       const q = query(expensesColRef, orderBy("createdAt", "desc"));
       unsubExpenses = onSnapshot(q, (snapshot) => {
         expensesData = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -433,6 +510,24 @@
         updateProgressUI();
       });
     }
+
+    document.getElementById("btn-prev-month").addEventListener("click", () => {
+      selectedMonth -= 1;
+      if (selectedMonth < 0) {
+        selectedMonth = 11;
+        selectedYear -= 1;
+      }
+      if (currentRoomCode) subscribeToRoom(currentRoomCode);
+    });
+
+    document.getElementById("btn-next-month").addEventListener("click", () => {
+      selectedMonth += 1;
+      if (selectedMonth > 11) {
+        selectedMonth = 0;
+        selectedYear += 1;
+      }
+      if (currentRoomCode) subscribeToRoom(currentRoomCode);
+    });
 
     document.getElementById("btn-create-room").addEventListener("click", async () => {
       clearError();
@@ -446,7 +541,8 @@
       }
 
       const code = generateRoomCode();
-      await setDoc(doc(db, "artifacts", APP_ID, "public", "data", `budgets_${code}`, "current"), {
+      const monthKey = getMonthKey();
+      await setDoc(doc(db, "artifacts", APP_ID, "public", "data", `budgets_${code}`, monthKey), {
         monthlyBudget: 0,
         createdBy: currentUser.uid,
         updatedAt: serverTimestamp()
@@ -484,8 +580,9 @@
       if (!currentRoomCode) return;
       const val = parseFloat(monthlyBudgetInput.value);
       if (isNaN(val) || val < 0) return;
+      const monthKey = getMonthKey();
       await setDoc(
-        doc(db, "artifacts", APP_ID, "public", "data", `budgets_${currentRoomCode}`, "current"),
+        doc(db, "artifacts", APP_ID, "public", "data", `budgets_${currentRoomCode}`, monthKey),
         { monthlyBudget: val, updatedAt: serverTimestamp() },
         { merge: true }
       );
@@ -497,13 +594,14 @@
 
       const amount = parseFloat(expenseAmountInput.value);
       const payer = expensePayerInput.value.trim() || localStorage.getItem(STORAGE_KEY_USER) || "Membre";
-      const title = expenseTitleInput.value.trim();
+      const title = selectedCategory;
 
-      if (isNaN(amount) || amount <= 0 || !title) return;
+      if (isNaN(amount) || amount <= 0) return;
 
       localStorage.setItem(STORAGE_KEY_USER, payer);
+      const monthKey = getMonthKey();
 
-      await addDoc(collection(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}`), {
+      await addDoc(collection(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}_${monthKey}`), {
         amount,
         payer,
         title,
@@ -512,7 +610,6 @@
       });
 
       expenseAmountInput.value = "";
-      expenseTitleInput.value = "";
       expenseAmountInput.focus();
     });
 
