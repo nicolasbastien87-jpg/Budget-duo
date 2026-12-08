@@ -295,9 +295,23 @@
         <p id="alert-message" class="text-xs text-slate-500 truncate"></p>
       </div>
 
-      <!-- Formulaire principal d'ajout de dépense -->
+      <!-- Formulaire principal d'ajout de dépense + Commande vocale -->
       <form id="expense-form" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 shrink-0">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Ajouter une dépense</h2>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Ajouter une dépense</h2>
+          <button
+            id="btn-voice-command"
+            type="button"
+            class="text-xs font-semibold px-3 py-1 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-900 transition flex items-center gap-1.5"
+          >
+            <span id="voice-dot" class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span>
+            <span id="voice-btn-label">Dicter</span>
+          </button>
+        </div>
+
+        <p id="voice-status" class="text-[11px] text-slate-500">
+          Ex. : « 45 Nicolas courses enregistrer »
+        </p>
 
         <div>
           <label for="expense-amount" class="block text-xs text-slate-600 mb-1">Montant (€)</label>
@@ -457,6 +471,10 @@
     const expenseForm = document.getElementById("expense-form");
     const expenseAmountInput = document.getElementById("expense-amount");
     const btnSubmitExpense = document.getElementById("btn-submit-expense");
+    const btnVoiceCommand = document.getElementById("btn-voice-command");
+    const voiceDot = document.getElementById("voice-dot");
+    const voiceBtnLabel = document.getElementById("voice-btn-label");
+    const voiceStatus = document.getElementById("voice-status");
     const btnPayerNicolas = document.getElementById("btn-payer-nicolas");
     const btnPayerMarjorie = document.getElementById("btn-payer-marjorie");
     const btnCatCourses = document.getElementById("btn-cat-courses");
@@ -730,6 +748,179 @@
         .replace(/"/g, "&quot;");
     }
 
+    async function saveExpenseEntry(rawAmount, payer, title) {
+      if (!currentRoomCode) return false;
+      const amount = parseFloat(rawAmount);
+      if (isNaN(amount) || amount <= 0) return false;
+
+      const cleanPayer = payer === "Marjorie" ? "Marjorie" : "Nicolas";
+      const cleanTitle = title === "Autres" ? "Autres" : "Courses";
+
+      setPayer(cleanPayer);
+      setCategory(cleanTitle);
+
+      const monthKey = getMonthKey();
+      const tempId = `local-${Date.now()}`;
+
+      expensesData = [
+        {
+          id: tempId,
+          amount,
+          payer: cleanPayer,
+          title: cleanTitle,
+          clientTs: Date.now()
+        },
+        ...expensesData
+      ];
+      persistLocalState(currentRoomCode, monthKey);
+      refreshAllViews();
+
+      expenseAmountInput.value = "";
+      expenseAmountInput.blur();
+      mainScroll.scrollTop = 0;
+
+      await addDoc(collection(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}_${monthKey}`), {
+        amount,
+        payer: cleanPayer,
+        title: cleanTitle,
+        createdBy: currentUser ? currentUser.uid : null,
+        createdAt: serverTimestamp()
+      }).catch(() => {});
+
+      return true;
+    }
+
+    // --- Commande vocale ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+    let voiceSubmitted = false;
+
+    function normalizeVoiceText(text) {
+      return String(text || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/euros?|€|virgule/g, (m) => (m === "virgule" ? "." : " "))
+        .replace(/(\d+)\s*[.,]\s*(\d+)/g, "$1.$2");
+    }
+
+    function parseVoiceCommand(transcript) {
+      const normalized = normalizeVoiceText(transcript);
+      const amountMatch = normalized.match(/\b\d+(?:\.\d+)?\b/);
+      const amount = amountMatch ? parseFloat(amountMatch[0]) : NaN;
+
+      let payer = selectedPayer;
+      if (/\bnicolas\b/.test(normalized)) {
+        payer = "Nicolas";
+      } else if (/\bmarjorie\b/.test(normalized)) {
+        payer = "Marjorie";
+      }
+
+      let category = selectedCategory;
+      if (/\bautres?\b/.test(normalized)) {
+        category = "Autres";
+      } else if (/\bcourses?\b/.test(normalized)) {
+        category = "Courses";
+      }
+
+      const wantsSave = /\b(enregistrer|valider|ajouter|ok)\b/.test(normalized);
+
+      return { amount, payer, category, wantsSave };
+    }
+
+    function setVoiceUiState(listening, message) {
+      isListening = listening;
+      if (listening) {
+        voiceBtnLabel.textContent = "Écoute...";
+        voiceDot.className = "w-2 h-2 rounded-full bg-red-500 animate-pulse inline-block";
+        btnVoiceCommand.className = "text-xs font-semibold px-3 py-1 rounded-xl border border-red-300 bg-red-50 text-red-700 transition flex items-center gap-1.5";
+      } else {
+        voiceBtnLabel.textContent = "Dicter";
+        voiceDot.className = "w-2 h-2 rounded-full bg-emerald-600 inline-block";
+        btnVoiceCommand.className = "text-xs font-semibold px-3 py-1 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-900 transition flex items-center gap-1.5";
+      }
+      if (message) {
+        voiceStatus.textContent = message;
+      }
+    }
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "fr-FR";
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        voiceSubmitted = false;
+        setVoiceUiState(true, "Parlez : montant, Nicolas/Marjorie, courses/autres, enregistrer...");
+      };
+
+      recognition.onresult = async (event) => {
+        if (voiceSubmitted) return;
+        let combined = "";
+        for (let i = 0; i < event.results.length; i++) {
+          combined += `${event.results[i][0].transcript} `;
+        }
+        const parsed = parseVoiceCommand(combined.trim());
+
+        if (!isNaN(parsed.amount) && parsed.amount > 0) {
+          expenseAmountInput.value = String(parsed.amount);
+        }
+        setPayer(parsed.payer);
+        setCategory(parsed.category);
+
+        const amountLabel = !isNaN(parsed.amount) && parsed.amount > 0 ? `${parsed.amount} €` : "? €";
+        voiceStatus.textContent = `Entendu : ${amountLabel} • ${parsed.payer} • ${parsed.category}`;
+
+        if (parsed.wantsSave && !isNaN(parsed.amount) && parsed.amount > 0) {
+          voiceSubmitted = true;
+          recognition.stop();
+          const saved = await saveExpenseEntry(parsed.amount, parsed.payer, parsed.category);
+          setVoiceUiState(false, saved ? `Enregistré : ${formatEur(parsed.amount)} (${parsed.payer} — ${parsed.category})` : "Montant invalide.");
+        }
+      };
+
+      recognition.onerror = (event) => {
+        let msg = "Micro indisponible ou autorisation refusée.";
+        if (event.error === "no-speech") msg = "Aucune voix détectée. Réessayez.";
+        if (event.error === "not-allowed") msg = "Autorisez l'accès au micro dans votre navigateur.";
+        setVoiceUiState(false, msg);
+      };
+
+      recognition.onend = async () => {
+        if (!voiceSubmitted && isListening) {
+          const currentAmt = parseFloat(expenseAmountInput.value);
+          if (!isNaN(currentAmt) && currentAmt > 0) {
+            voiceSubmitted = true;
+            const saved = await saveExpenseEntry(currentAmt, selectedPayer, selectedCategory);
+            setVoiceUiState(false, saved ? `Enregistré : ${formatEur(currentAmt)} (${selectedPayer} — ${selectedCategory})` : "Ex. : « 45 Nicolas courses enregistrer »");
+            return;
+          }
+        }
+        if (!voiceSubmitted) {
+          setVoiceUiState(false, "Ex. : « 45 Nicolas courses enregistrer »");
+        }
+      };
+
+      btnVoiceCommand.addEventListener("click", () => {
+        if (!currentRoomCode) return;
+        if (isListening) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch (_) {
+            setVoiceUiState(false, "Réessayez dans un instant.");
+          }
+        }
+      });
+    } else {
+      btnVoiceCommand.disabled = true;
+      btnVoiceCommand.classList.add("opacity-50", "cursor-not-allowed");
+      voiceStatus.textContent = "Commande vocale non prise en charge sur ce navigateur.";
+    }
+
     function subscribeToRoom(code) {
       if (unsubBudget) unsubBudget();
       if (unsubExpenses) unsubExpenses();
@@ -881,45 +1072,13 @@
 
     expenseForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentRoomCode) return;
-
-      const amount = parseFloat(expenseAmountInput.value);
-      const payer = selectedPayer || "Nicolas";
-      const title = selectedCategory;
-
-      if (isNaN(amount) || amount <= 0) return;
-
-      localStorage.setItem(STORAGE_KEY_USER, payer);
-      const monthKey = getMonthKey();
-      const tempId = `local-${Date.now()}`;
-
-      expensesData = [
-        {
-          id: tempId,
-          amount,
-          payer,
-          title,
-          clientTs: Date.now()
-        },
-        ...expensesData
-      ];
-      persistLocalState(currentRoomCode, monthKey);
-      refreshAllViews();
-
-      expenseAmountInput.value = "";
-      expenseAmountInput.blur();
-      mainScroll.scrollTop = 0;
-
-      await addDoc(collection(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}_${monthKey}`), {
-        amount,
-        payer,
-        title,
-        createdBy: currentUser ? currentUser.uid : null,
-        createdAt: serverTimestamp()
-      }).catch(() => {});
+      await saveExpenseEntry(expenseAmountInput.value, selectedPayer, selectedCategory);
     });
 
     btnResetRoom.addEventListener("click", () => {
+      if (recognition && isListening) {
+        recognition.stop();
+      }
       closeDrawer();
       if (unsubBudget) unsubBudget();
       if (unsubExpenses) unsubExpenses();
