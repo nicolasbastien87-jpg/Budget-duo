@@ -190,8 +190,8 @@
     </div>
   </aside>
 
-  <!-- Zone principale homogénéisée et sans ascenseur latéral -->
-  <main class="flex-1 overflow-hidden max-w-xl w-full mx-auto px-3 py-2.5 flex flex-col">
+  <!-- Zone principale -->
+  <main id="main-scroll" class="flex-1 overflow-y-auto max-w-xl w-full mx-auto px-3 pt-2.5 pb-40 flex flex-col">
 
     <!-- Écran 1 : Connexion / Création d'espace partagé -->
     <section id="onboarding-section" class="my-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3.5">
@@ -248,8 +248,8 @@
       <p id="auth-error" class="text-xs text-red-600 font-medium hidden"></p>
     </section>
 
-    <!-- Écran 2 : Vue principale équilibrée (sans ascenseur) -->
-    <section id="dashboard-section" class="hidden flex-1 flex flex-col gap-2.5 min-h-0">
+    <!-- Écran 2 : Vue principale épurée -->
+    <section id="dashboard-section" class="hidden flex-1 flex flex-col gap-2.5">
 
       <!-- Sélecteur Mois et Année avec flèches -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3 py-2 flex items-center justify-between shrink-0">
@@ -274,67 +274,63 @@
         </button>
       </div>
 
-      <!-- Bloc Synthèse Budget & Répartition (extensible pour remplir harmonieusement l'espace) -->
-      <div class="flex-1 min-h-0 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between gap-2.5">
-        <div class="space-y-2">
-          <div class="flex items-baseline justify-between gap-2">
-            <span class="text-xs text-slate-600">
-              Dépensé : <strong id="total-spent" class="text-slate-900 text-sm">0,00 €</strong>
-            </span>
-            <span id="budget-remaining-label" class="text-xs font-semibold text-slate-700 truncate"></span>
-            <span id="progress-percent" class="text-xs font-bold text-emerald-600 shrink-0">0 %</span>
-          </div>
-
-          <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
-            <div
-              id="progress-bar"
-              class="h-full bg-emerald-500 transition-all duration-300"
-              style="width: 0%"
-            ></div>
-          </div>
-
-          <p id="alert-message" class="text-xs text-slate-500 truncate"></p>
+      <!-- Bloc Synthèse : uniquement le total des dépenses et la jauge -->
+      <div class="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-center gap-2.5">
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="text-xs text-slate-600">
+            Total des dépenses : <strong id="total-spent" class="text-slate-900 text-sm">0,00 €</strong>
+          </span>
+          <span id="budget-remaining-label" class="text-xs font-semibold text-slate-700 truncate"></span>
+          <span id="progress-percent" class="text-xs font-bold text-emerald-600 shrink-0">0 %</span>
         </div>
 
-        <!-- Répartition équilibrée Courses / Autres du mois -->
-        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-          <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Courses</span>
-            <strong id="sum-courses" class="text-sm font-bold text-slate-900">0,00 €</strong>
-          </div>
-          <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Autres</span>
-            <strong id="sum-autres" class="text-sm font-bold text-slate-900">0,00 €</strong>
-          </div>
+        <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+          <div
+            id="progress-bar"
+            class="h-full bg-emerald-500 transition-all duration-300"
+            style="width: 0%"
+          ></div>
         </div>
+
+        <p id="alert-message" class="text-xs text-slate-500 truncate"></p>
       </div>
 
-      <!-- Formulaire principal d'ajout de dépense (Courses / Autres) -->
+      <!-- Formulaire principal d'ajout de dépense -->
       <form id="expense-form" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3 shrink-0">
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Ajouter une dépense</h2>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="min-w-0">
-            <label for="expense-amount" class="block text-xs text-slate-600 mb-1">Montant (€)</label>
-            <input
-              id="expense-amount"
-              type="number"
-              min="0.01"
-              step="0.01"
-              required
-              placeholder="45.00"
-              class="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-            />
-          </div>
-          <div class="min-w-0">
-            <label for="expense-payer" class="block text-xs text-slate-600 mb-1">Payé par</label>
-            <input
-              id="expense-payer"
-              type="text"
-              required
-              placeholder="Prénom"
-              class="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-            />
+        <div>
+          <label for="expense-amount" class="block text-xs text-slate-600 mb-1">Montant (€)</label>
+          <input
+            id="expense-amount"
+            type="number"
+            min="0.01"
+            step="0.01"
+            required
+            placeholder="45.00"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          />
+        </div>
+
+        <div>
+          <span class="block text-xs text-slate-600 mb-1">Payé par</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              id="btn-payer-nicolas"
+              type="button"
+              data-payer="Nicolas"
+              class="py-2 px-3 rounded-xl text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition"
+            >
+              Nicolas
+            </button>
+            <button
+              id="btn-payer-marjorie"
+              type="button"
+              data-payer="Marjorie"
+              class="py-2 px-3 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
+            >
+              Marjorie
+            </button>
           </div>
         </div>
 
@@ -361,6 +357,7 @@
         </div>
 
         <button
+          id="btn-submit-expense"
           type="submit"
           class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition"
         >
@@ -412,10 +409,14 @@
     let expensesData = [];
     let selectedCategory = "Courses";
 
+    const savedName = localStorage.getItem(STORAGE_KEY_USER);
+    let selectedPayer = savedName === "Marjorie" ? "Marjorie" : "Nicolas";
+
     const now = new Date();
     let selectedYear = now.getFullYear();
     let selectedMonth = now.getMonth();
 
+    const mainScroll = document.getElementById("main-scroll");
     const btnOpenMenu = document.getElementById("btn-open-menu");
     const btnCloseMenu = document.getElementById("btn-close-menu");
     const drawerBackdrop = document.getElementById("drawer-backdrop");
@@ -452,21 +453,53 @@
     const progressBarEl = document.getElementById("progress-bar");
     const budgetRemainingLabel = document.getElementById("budget-remaining-label");
     const alertMessageEl = document.getElementById("alert-message");
-    const sumCoursesEl = document.getElementById("sum-courses");
-    const sumAutresEl = document.getElementById("sum-autres");
 
     const expenseForm = document.getElementById("expense-form");
     const expenseAmountInput = document.getElementById("expense-amount");
-    const expensePayerInput = document.getElementById("expense-payer");
+    const btnSubmitExpense = document.getElementById("btn-submit-expense");
+    const btnPayerNicolas = document.getElementById("btn-payer-nicolas");
+    const btnPayerMarjorie = document.getElementById("btn-payer-marjorie");
     const btnCatCourses = document.getElementById("btn-cat-courses");
     const btnCatAutres = document.getElementById("btn-cat-autres");
     const expensesListEl = document.getElementById("expenses-list");
     const expensesCountEl = document.getElementById("expenses-count");
 
-    const savedName = localStorage.getItem(STORAGE_KEY_USER);
     if (savedName) {
       userNameInput.value = savedName;
-      expensePayerInput.value = savedName;
+    }
+
+    function setPayer(payer) {
+      selectedPayer = payer;
+      localStorage.setItem(STORAGE_KEY_USER, payer);
+      if (payer === "Nicolas") {
+        btnPayerNicolas.className = "py-2 px-3 rounded-xl text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition";
+        btnPayerMarjorie.className = "py-2 px-3 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition";
+      } else {
+        btnPayerMarjorie.className = "py-2 px-3 rounded-xl text-xs font-semibold border border-slate-900 bg-slate-900 text-white transition";
+        btnPayerNicolas.className = "py-2 px-3 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition";
+      }
+    }
+
+    setPayer(selectedPayer);
+    btnPayerNicolas.addEventListener("click", () => setPayer("Nicolas"));
+    btnPayerMarjorie.addEventListener("click", () => setPayer("Marjorie"));
+
+    function revealSubmitAboveKeyboard() {
+      setTimeout(() => {
+        btnSubmitExpense.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        mainScroll.scrollTop = mainScroll.scrollHeight;
+      }, 120);
+    }
+
+    expenseAmountInput.addEventListener("focus", revealSubmitAboveKeyboard);
+    expenseAmountInput.addEventListener("input", revealSubmitAboveKeyboard);
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", () => {
+        if (document.activeElement === expenseAmountInput) {
+          revealSubmitAboveKeyboard();
+        }
+      });
     }
 
     function getBudgetStorageKey(code, monthKey) {
@@ -483,7 +516,7 @@
         const cleanList = expensesData.map(({ id, amount, payer, title, clientTs }) => ({
           id,
           amount: Number(amount) || 0,
-          payer: payer || "Inconnu",
+          payer: payer || "Nicolas",
           title: title || "Courses",
           clientTs: clientTs || Date.now()
         }));
@@ -600,17 +633,8 @@
 
     function updateProgressUI() {
       const spent = expensesData.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-      const coursesTotal = expensesData
-        .filter((item) => (item.title || "Courses") === "Courses")
-        .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-      const autresTotal = expensesData
-        .filter((item) => item.title === "Autres")
-        .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-
       totalSpentEl.textContent = formatEur(spent);
       drawerSpentValue.textContent = formatEur(spent);
-      sumCoursesEl.textContent = formatEur(coursesTotal);
-      sumAutresEl.textContent = formatEur(autresTotal);
 
       if (monthlyBudget > 0) {
         const pct = Math.round((spent / monthlyBudget) * 100);
@@ -666,7 +690,7 @@
         <li class="py-2.5 flex items-center justify-between gap-2.5">
           <div class="min-w-0">
             <p class="font-medium text-slate-900 truncate">${escapeHtml(exp.title || "Courses")}</p>
-            <p class="text-[11px] text-slate-500">Payé par ${escapeHtml(exp.payer || "Inconnu")}</p>
+            <p class="text-[11px] text-slate-500">Payé par ${escapeHtml(exp.payer || "Nicolas")}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-semibold text-slate-900 text-xs">${formatEur(exp.amount)}</span>
@@ -756,7 +780,7 @@
           expensesData.forEach((localItem) => {
             addDoc(expensesColRef, {
               amount: Number(localItem.amount) || 0,
-              payer: localItem.payer || "Membre",
+              payer: localItem.payer || "Nicolas",
               title: localItem.title || "Courses",
               createdBy: currentUser ? currentUser.uid : null,
               createdAt: serverTimestamp()
@@ -791,9 +815,10 @@
 
     document.getElementById("btn-create-room").addEventListener("click", async () => {
       clearError();
-      const name = userNameInput.value.trim() || "Membre 1";
-      localStorage.setItem(STORAGE_KEY_USER, name);
-      expensePayerInput.value = name;
+      const name = userNameInput.value.trim();
+      if (name === "Marjorie" || name === "Nicolas") {
+        setPayer(name);
+      }
 
       const code = generateRoomCode();
       const monthKey = getMonthKey();
@@ -817,9 +842,8 @@
       clearError();
       const name = userNameInput.value.trim();
       const code = joinCodeInput.value.trim().toUpperCase();
-      if (name) {
-        localStorage.setItem(STORAGE_KEY_USER, name);
-        expensePayerInput.value = name;
+      if (name === "Marjorie" || name === "Nicolas") {
+        setPayer(name);
       }
       if (!/^[A-Z0-9]{6}$/.test(code)) {
         showError("Entrez un code valide à 6 lettres/chiffres.");
@@ -860,7 +884,7 @@
       if (!currentRoomCode) return;
 
       const amount = parseFloat(expenseAmountInput.value);
-      const payer = expensePayerInput.value.trim() || localStorage.getItem(STORAGE_KEY_USER) || "Membre";
+      const payer = selectedPayer || "Nicolas";
       const title = selectedCategory;
 
       if (isNaN(amount) || amount <= 0) return;
@@ -883,7 +907,8 @@
       refreshAllViews();
 
       expenseAmountInput.value = "";
-      expenseAmountInput.focus();
+      expenseAmountInput.blur();
+      mainScroll.scrollTop = 0;
 
       await addDoc(collection(db, "artifacts", APP_ID, "public", "data", `expenses_${currentRoomCode}_${monthKey}`), {
         amount,
